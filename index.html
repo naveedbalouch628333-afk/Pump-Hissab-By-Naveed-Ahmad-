@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;font-family:'Noto Nastaliq+Urdu',serif}body{margin:0;background:#f1f5f4;color:#122;padding-bottom:90px;line-height:1.8}
+*{box-sizing:border-box;font-family:'Noto Nastaliq Urdu',serif}body{margin:0;background:#f1f5f4;color:#122;padding-bottom:90px;line-height:1.8}
 header{background:linear-gradient(135deg,#0f766e,#134e4a);color:#fff;padding:16px;border-radius:0 0 24px 24px}
 header h1{margin:0 0 6px;font-size:26px;text-align:center;color:#d32027;background:#fffd;border-radius:20px;padding:4px 10px;text-shadow:none}
 .maker{text-align:center;font-size:12px;line-height:1.5;color:#f8fafc;background:rgba(15,23,42,.28);border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:3px 12px;margin:0 auto 10px;width:fit-content;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -38,12 +38,6 @@ td{border:1px solid #567;padding:4px 2px;height:26px;word-wrap:break-word;overfl
 tr.sep td{border-top:3px solid #234b37;background:#eef4f0;font-weight:bold}
 .muted{color:#475569;font-size:13px}
 .toast{background:#ecfdf5;border:1px solid #10b981;color:#065f46;border-radius:18px;padding:10px 14px;margin-bottom:12px;font-size:14px}
-.search-wrap{display:flex;gap:8px;align-items:center}
-.search-wrap input{flex:1;margin:0}
-.clear-btn{background:#e2e8f0;color:#0f172a;padding:10px 14px;box-shadow:none}
-.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#e2e8f0;color:#0f172a;margin-inline-start:6px}
-.khata-jump{cursor:pointer}
-.khata-jump:hover{background:rgba(255,255,255,.45)}
 @media print{header,nav,#pr,.toast{display:none}body{background:#fff;padding:0}main{padding:0}.sheet{padding:0;border-radius:0}table{font-size:10px}td{padding:4px 2px;height:24px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:8mm}}
 </style></head><body>
 <header><h1>⛽ پمپ حساب</h1><div class="maker">تیار کردہ: نوید احمد کھیتران بلوچ</div><div><select id="day"></select><button id="new">+ نیا دن</button></div></header>
@@ -53,7 +47,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LISTS={wasooli:'وصولی',kharcha:'خرچہ',udhaar:'ادھار'},FUEL=[['diesel','d','ڈیزل'],['petrol','p','پیٹرول']];
 const TABS={home:['🏠','خلاصہ'],meter:['⛽','میٹر'],entry:['📝','اندراج'],history:['📅','ریکارڈ'],set:['⚙️','بیک اپ']};
 const VAULT_KEY='pump_vault_v1',AUTO_KEY='pump_auto_backup_v1',MAX_SNAPS=30;
-let S,tab='home',list='wasooli',vault=[],restoreBanner='',khataQuery='';
+let S,tab='home',list='wasooli',vault=[],restoreBanner='';
 const today=()=>new Date().toLocaleDateString('en-CA');
 const nowStr=()=>new Date().toLocaleString('en-PK');
 
@@ -119,62 +113,6 @@ S.days.push(d);S.activeDayId=d.id;save();makeSnapshot('نیا دن اسنیپ ش
 const field=(d,k,t,type='number')=>`<label>${t}<input type="${type}" step="any" data-k="${k}" value="${esc(d[k])}"></label>`;
 function diff(d,r){if(!d.countedCash)return'';const x=Math.round(num(d.countedCash)-r.cash);
 return `<div class="card" style="background:${x<0?'#fee2e2':'#dcfce7'}">${x<0?'⚠️ کمی':x>0?'اضافی':'✅ حساب برابر'} <b class="big">${fmt(Math.abs(x))}</b></div>`}
-
-function searchKhata(q){
-  const needle=String(q||'').trim().toLowerCase();
-  if(!needle)return null;
-  const matches=[];
-  const totals={udhaar:0,wasooli:0,kharcha:0};
-  for(const d of S.days){
-    for(const k of Object.keys(LISTS)){
-      for(const e of (d[k]||[])){
-        const name=String(e.name||'');
-        const note=String(e.note||'');
-        if(name.toLowerCase().includes(needle)||note.toLowerCase().includes(needle)){
-          const amt=num(e.amount);
-          totals[k]+=amt;
-          matches.push({dayId:d.id,date:d.date,type:k,typeLabel:LISTS[k],name,amount:amt});
-        }
-      }
-    }
-  }
-  matches.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-  const balance=totals.udhaar-totals.wasooli;
-  return {needle,matches,totals,balance};
-}
-
-function renderKhataBox(){
-  const res=searchKhata(khataQuery);
-  const searchBar=`<div class="card"><h3>🔍 کھاتہ سرچ کریں</h3>
-    <div class="search-wrap">
-      <input id="khataSearch" type="search" value="${esc(khataQuery)}" placeholder="نام لکھیں، مثلاً sultan یا سلمان">
-      ${khataQuery?`<button type="button" class="clear-btn" id="clearKhata">صاف</button>`:''}
-    </div>
-    <div class="muted" style="margin-top:6px">تمام دنوں کے ادھار، وصولی اور خرچے میں تلاش کرتا ہے۔</div>
-  </div>`;
-  if(!res)return searchBar;
-  const summary=`<div class="card">
-    <h3>مکمل کھاتہ: ${esc(khataQuery.trim())}</h3>
-    <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
-      <div class="card" style="padding:10px">ادھار<b>${fmt(res.totals.udhaar)}</b></div>
-      <div class="card" style="padding:10px">وصولی<b>${fmt(res.totals.wasooli)}</b></div>
-      <div class="card" style="padding:10px">خرچہ<b>${fmt(res.totals.kharcha)}</b></div>
-    </div>
-    <div class="row" style="border-bottom:0;padding-top:4px">
-      <b>بقایا ادھار (ادھار − وصولی)</b>
-      <b style="font-size:18px;color:${res.balance>0?'#b91c1c':'#065f46'}">Rs ${fmt(res.balance)}</b>
-    </div>
-    <div class="muted">کل اندراجات: ${res.matches.length}</div>
-    ${res.matches.length
-      ? res.matches.map(m=>`<div class="row khata-jump" data-jump-day="${esc(m.dayId)}" data-jump-list="${esc(m.type)}">
-          <div><b>${esc(m.name)}</b><span class="badge">${esc(m.typeLabel)}</span><div class="muted">${esc(m.date)} · دیکھنے کے لیے کلک کریں</div></div>
-          <b>${fmt(m.amount)}</b>
-        </div>`).join('')
-      : `<p class="muted">اس نام سے کوئی کھاتہ نہیں ملا۔</p>`}
-  </div>`;
-  return searchBar+summary;
-}
-
 const views={
 home(d,r){return `<div class="card">ہونا چاہیے نقد<div class="big">Rs ${fmt(r.cash)}</div></div>${diff(d,r)}<div class="grid">`+
 [['ڈیزل فروخت',r.diesel],['پیٹرول فروخت',r.petrol],['وصولی',r.wasooli],['خرچہ',r.kharcha],['ادھار',r.udhaar],['ابتدائی نقد',num(d.openingCash)],['ڈیزل اسٹاک',r.dLeft],['پیٹرول اسٹاک',r.pLeft]]
@@ -182,7 +120,7 @@ home(d,r){return `<div class="card">ہونا چاہیے نقد<div class="big">R
 meter(d){return `<div class="card">${field(d,'date','تاریخ','date')}${field(d,'openingCash','ابتدائی نقد')}${field(d,'countedCash','گنا ہوا نقد')}</div>`+
 FUEL.map(([k,p,n])=>`<div class="card"><h3>${n}</h3>${field(d,k+'Prev','پچھلا میٹر')}${field(d,k+'Curr','موجودہ میٹر')}${field(d,k+'Rate','ریٹ')}${field(d,p+'StockOld','پرانا اسٹاک')}${field(d,p+'StockNew','نیا اسٹاک')}
 <p><input type="checkbox" data-k="${p}StockSync" ${d[p+'StockSync']?'checked':''}> اسٹاک میٹر کے مطابق گھٹائیں</p>${field(d,p+'StockSold','دستی فروخت (لیٹر)')}</div>`).join('')},
-entry(d,r){return renderKhataBox()+`<div class="grid" style="grid-template-columns:1fr 1fr 1fr">${Object.entries(LISTS).map(([k,n])=>`<button data-list="${k}" style="${k===list?'':'background:#cbd5d1;color:#122'}">${n}</button>`).join('')}</div>
+entry(d,r){return `<div class="grid" style="grid-template-columns:1fr 1fr 1fr">${Object.entries(LISTS).map(([k,n])=>`<button data-list="${k}" style="${k===list?'':'background:#cbd5d1;color:#122'}">${n}</button>`).join('')}</div>
 <form class="card" id="add" style="margin-top:12px"><input class="full" name="n" placeholder="نام" required><input class="full" name="a" type="number" step="any" placeholder="رقم" required><button class="full">شامل کریں</button></form>
 <div class="card"><h3>${LISTS[list]}: ${fmt(r[list])}</h3>${(d[list]||[]).map(e=>`<div class="row"><span>${esc(e.name)}</span><span><b>${fmt(num(e.amount))}</b> <button class="del" data-del="${esc(e.id)}">✕</button></span></div>`).join('')}</div>`},
 history(){return S.days.slice().reverse().map(d=>{const r=calc(d);return `<div class="card" data-open="${esc(d.id)}"><h3>${esc(d.date)}</h3>فروخت: ${fmt(r.diesel+r.petrol)}<br>نقد: <b>${fmt(r.cash)}</b></div>`}).join('')},
@@ -210,25 +148,13 @@ $('nav').innerHTML=Object.entries(TABS).map(([k,[i,n]])=>`<button data-tab="${k}
 let prompt_;addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
 $('day').onchange=e=>{S.activeDayId=e.target.value;save();render()};
 $('new').onclick=()=>{if(confirm('نیا دن شروع کریں؟')){newDay();tab='meter';render()}};
-$('m').oninput=e=>{
-  if(e.target.id==='khataSearch'){
-    khataQuery=e.target.value;
-    const pos=e.target.selectionStart;
-    render();
-    const inp=$('khataSearch');
-    if(inp){inp.focus();try{inp.setSelectionRange(pos,pos)}catch{}}
-    return;
-  }
-  const k=e.target.dataset.k;if(!k)return;day()[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;save()
-};
+$('m').oninput=e=>{const k=e.target.dataset.k;if(!k)return;day()[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;save()};
 $('m').onsubmit=e=>{e.preventDefault();const f=e.target;(day()[list]??=[]).push({id:'e_'+Date.now(),name:f.n.value,amount:f.a.value,note:''});save();makeSnapshot('اندراج بیک اپ',true);render()};
 document.onclick=async e=>{
-  const t=e.target.closest('[data-tab],[data-list],[data-del],[data-open],[data-jump-day],[data-restore-snap],[data-del-snap],#clearKhata,#autoRestoreNow,#snapNow,#bk,#dl,#ins,#rm');
+  const t=e.target.closest('[data-tab],[data-list],[data-del],[data-open],[data-restore-snap],[data-del-snap],#autoRestoreNow,#snapNow,#bk,#dl,#ins,#rm');
   if(!t)return;const x=t.dataset;
   if(x.tab)tab=x.tab;
   else if(x.list)list=x.list;
-  else if(t.id==='clearKhata'){khataQuery='';}
-  else if(x.jumpDay){S.activeDayId=x.jumpDay;if(x.jumpList&&LISTS[x.jumpList])list=x.jumpList;tab='entry';save()}
   else if(x.del){if(!confirm('حذف کریں؟'))return;makeSnapshot('حذف سے پہلے',true);day()[list]=day()[list].filter(v=>v.id!==x.del);save()}
   else if(x.open){S.activeDayId=x.open;tab='home';save()}
   else if(t.id==='autoRestoreNow'){
@@ -273,4 +199,25 @@ TABS.reg=['📒','رجسٹر'];
 views.reg=(d,r)=>{const list_=k=>(d[k]||[]).map(e=>`${esc(e.name)} — ${fmt(num(e.amount))}`);
 const meter=k=>[`موجودہ میٹر: ${esc(d[k+'Curr'])}`,`سابقہ میٹر: ${esc(d[k+'Prev'])}`,`سیل لیٹر: ${fmt(r[k+'L'])}`,`رقم: ${fmt(r[k])}`];
 const stock=(k,p,n)=>[n,`پرانا: ${fmt(num(d[p+'StockOld']))}`,`نیا آیا: ${fmt(num(d[p+'StockNew']))}`,`بکا: ${fmt(d[p+'StockSync']?r[k+'L']:num(d[p+'StockSold']))}`,`باقی اسٹاک: <bdi dir="ltr">${fmt(r[p+'Left'])}</bdi>`];
-const rows=cols=>Array.from({l
+const rows=cols=>Array.from({length:Math.max(...cols.map(c=>c.length))+1},(_,i)=>`<tr class="${i?'':'sep'}">${cols.map(c=>`<td>${c[i]||''}</td>`).join('')}</tr>`).join('');
+const top=[...meter('diesel'),`وصولی: + ${fmt(r.wasooli)}`,`خرچہ: − ${fmt(r.kharcha)}`,`ادھار: − ${fmt(r.udhaar)}`,`پیٹرول رقم: + ${fmt(r.petrol)}`,`ابتدائی نقد: + ${fmt(num(d.openingCash))}`,`<b>کل نقد رقم: <bdi dir="ltr">${fmt(r.cash)}</bdi></b>`];
+return `<button class="full" id="pr" onclick="print()" style="margin:0 0 10px">PDF / پرنٹ</button><div class="sheet"><h3>تاریخ: ${esc(d.date)}</h3><table>
+<tr><th>میٹر / فروخت</th><th>وصولی</th><th>خرچہ</th><th>اسٹاک</th></tr>${rows([top,['',...list_('wasooli')],['',...list_('kharcha')],stock('diesel','d','ڈیزل')])}
+${rows([meter('petrol'),['ادھار',...list_('udhaar')],[],stock('petrol','p','پیٹرول')])}</table></div>`};
+setInterval(()=>{if(validState(S))maybeAutoSnapshot()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&validState(S))makeSnapshot('بند ہونے سے پہلے')});
+(async()=>{
+  loadVault();
+  if(!vault.length){const vRaw=await idbLoadVault();if(vRaw){try{vault=JSON.parse(vRaw);saveVault()}catch{}}}
+  const tryParse=s=>{try{const p=JSON.parse(s);return validState(p)?p:null}catch{return null}};
+  S=tryParse(localStorage.getItem('pump'));
+  if(!S){S=tryParse(await idbLoad('backup'));if(S)restoreBanner='IndexedDB سے خودکار ری اسٹور ہو گیا۔'}
+  if(!S){S=tryParse(localStorage.getItem(AUTO_KEY));if(S)restoreBanner='خودکار بیک اپ سے ریکارڈ واپس آ گیا۔'}
+  if(!S){S=tryParse(await idbLoad('auto_backup'));if(S)restoreBanner='IndexedDB آٹو بیک اپ سے ری اسٹور ہو گیا۔'}
+  if(!S&&validState(vault[0]?.data)){S=JSON.parse(JSON.stringify(vault[0].data));restoreBanner='اندرونی والٹ سے خودکار ری اسٹور ہو گیا۔'}
+  if(!S){try{const o=await(await fetch('old',{cache:'no-store'})).json();if(validState(o))S=o}catch{}}
+  if(!S){S={days:[]};newDay()}
+  save();if(!vault.length)makeSnapshot('شروعاتی بیک اپ',true);render();
+  navigator.storage?.persist?.();navigator.serviceWorker?.register('sw.js')
+})();
+</script></body></html>
