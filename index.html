@@ -7,43 +7,100 @@
 <style>
 *{box-sizing:border-box;font-family:'Noto Nastaliq Urdu',serif}body{margin:0;background:#f1f5f4;color:#122;padding-bottom:90px;line-height:1.8}
 header{background:linear-gradient(135deg,#0f766e,#134e4a);color:#fff;padding:16px;border-radius:0 0 24px 24px}
-header h1{margin:0 0 10px;font-size:26px;text-align:center;color:#d32027;background:#fffd;border-radius:20px;padding:4px 10px;text-shadow:none}header div{display:flex;gap:8px}
+header h1{margin:0 0 6px;font-size:26px;text-align:center;color:#d32027;background:#fffd;border-radius:20px;padding:4px 10px;text-shadow:none}
+.maker{text-align:center;font-size:12px;line-height:1.5;color:#f8fafc;background:rgba(15,23,42,.28);border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:3px 12px;margin:0 auto 10px;width:fit-content;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+header div{display:flex;gap:8px}
 select,input,button{font-size:15px;border-radius:12px;border:1px solid #cbd5d1;padding:10px;background:#fff}
 header select{flex:1;border:0}button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 main{padding:12px}.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
 .big{font-size:32px;font-weight:bold}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
 .grid b{display:block;font-size:20px}label{display:block;margin-bottom:10px;color:#567}label input,.full{width:100%;margin-top:4px}
-.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:8px 0}
-.del{background:#fee2e2;color:#b91c1c;padding:6px 12px}h3{margin:0 0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:8px 0;gap:8px}
+.del{background:#fee2e2;color:#b91c1c;padding:6px 12px}
+.okbtn{background:#0f766e;color:#fff;padding:6px 12px}h3{margin:0 0 10px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;box-shadow:0 -2px 10px #0002}
 nav button{flex:1;background:none;color:#789;font-size:12px;padding:8px 0;border-radius:0;line-height:1.5}
 nav button span{display:block;font-size:20px}nav .on{color:#0f766e;background:#ecfdf5}
 body{background:linear-gradient(160deg,#0ea5e9,#6366f1 45%,#ec4899 80%,#f59e0b) fixed;min-height:100vh;padding-bottom:110px}
 header{background:none;text-shadow:0 1px 4px #0005}
-.card,nav,header select,#new{background:rgba(255,255,255,.55);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);border:1px solid #fff9;box-shadow:inset 0 1px 1px #fff,0 8px 24px #0002}
+.card,nav,header select,#new{background:linear-gradient(145deg,rgba(255,255,255,.68),rgba(255,255,255,.32));backdrop-filter:blur(24px) saturate(200%);-webkit-backdrop-filter:blur(24px) saturate(200%);border:1px solid rgba(255,255,255,.72);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.9),0 10px 28px rgba(15,23,42,.14)}
 .card{border-radius:26px}header select,#new{color:#123;border-radius:99px;text-shadow:none}
 input,.del{background:#fffb}button{border-radius:99px;background:linear-gradient(#14b8a6,#0f766e);box-shadow:inset 0 1px 1px #fff8,0 4px 12px #0003}
-button:active{transform:scale(.94)}.del{background:#fee2e2}
+button:active{transform:scale(.95)}.del{background:#fee2e2;box-shadow:none}.okbtn{box-shadow:none}
 nav{left:10px;right:10px;bottom:10px;border-radius:32px;padding:5px}
 nav button{box-shadow:none;background:none;color:#345;font-size:11px;border-radius:26px}
-nav .on{background:#fffd;box-shadow:inset 0 1px 1px #fff,0 3px 10px #0002}
+nav .on{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.65));box-shadow:inset 0 1px 2px #fff,0 6px 16px rgba(15,23,42,.16);color:#0f766e}
 .sheet{background:#fff;border-radius:18px;padding:6px;overflow:hidden;width:100%}
 .sheet h3{text-align:center;margin:4px 0 6px;font-size:15px}
 table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(8.5px,2.4vw,11px);text-align:center;line-height:1.7}
 th{background:#234b37;color:#fff;padding:6px 2px;line-height:1.7}
 td{border:1px solid #567;padding:4px 2px;height:26px;word-wrap:break-word;overflow-wrap:anywhere;line-height:1.7}
 tr.sep td{border-top:3px solid #234b37;background:#eef4f0;font-weight:bold}
-@media print{header,nav,#pr{display:none}body{background:#fff;padding:0}main{padding:0}.sheet{padding:0;border-radius:0}table{font-size:10px}td{padding:4px 2px;height:24px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:8mm}}
+.muted{color:#475569;font-size:13px}
+.toast{background:#ecfdf5;border:1px solid #10b981;color:#065f46;border-radius:18px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+@media print{header,nav,#pr,.toast{display:none}body{background:#fff;padding:0}main{padding:0}.sheet{padding:0;border-radius:0}table{font-size:10px}td{padding:4px 2px;height:24px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:8mm}}
 </style></head><body>
-<header><h1>⛽ پمپ حساب</h1><div><select id="day"></select><button id="new">+ نیا دن</button></div></header>
+<header><h1>⛽ پمپ حساب</h1><div class="maker">تیار کردہ: نوید احمد کھیتران بلوچ</div><div><select id="day"></select><button id="new">+ نیا دن</button></div></header>
 <main id="m"></main><nav id="nav"></nav><script>
 const $=id=>document.getElementById(id),num=v=>parseFloat(v)||0,fmt=n=>Math.round(n).toLocaleString('en');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LISTS={wasooli:'وصولی',kharcha:'خرچہ',udhaar:'ادھار'},FUEL=[['diesel','d','ڈیزل'],['petrol','p','پیٹرول']];
 const TABS={home:['🏠','خلاصہ'],meter:['⛽','میٹر'],entry:['📝','اندراج'],history:['📅','ریکارڈ'],set:['⚙️','بیک اپ']};
-let S,tab='home',list='wasooli';
+const VAULT_KEY='pump_vault_v1',AUTO_KEY='pump_auto_backup_v1',MAX_SNAPS=30;
+let S,tab='home',list='wasooli',vault=[],restoreBanner='';
 const today=()=>new Date().toLocaleDateString('en-CA');
-const save=()=>localStorage.setItem('pump',JSON.stringify(S));
+const nowStr=()=>new Date().toLocaleString('en-PK');
+
+const validState=x=>x&&Array.isArray(x.days)&&x.days.length>0;
+
+function loadVault(){
+  try{vault=JSON.parse(localStorage.getItem(VAULT_KEY)||'[]');if(!Array.isArray(vault))vault=[]}catch{vault=[]}
+}
+function saveVault(){
+  try{localStorage.setItem(VAULT_KEY,JSON.stringify(vault.slice(0,MAX_SNAPS)))}catch{}
+}
+function makeSnapshot(label='خودکار بیک اپ',force=false){
+  if(!validState(S))return;
+  const raw=JSON.stringify(S);
+  const lastRaw=vault[0]?.data?JSON.stringify(vault[0].data):'';
+  if(!force&&raw===lastRaw)return;
+  const snap={
+    id:'snap_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+    at:nowStr(),
+    ts:Date.now(),
+    label,
+    daysCount:S.days.length,
+    data:JSON.parse(raw)
+  };
+  vault.unshift(snap);
+  vault=vault.slice(0,MAX_SNAPS);
+  saveVault();
+  idbSaveVault(vault);
+  try{localStorage.setItem(AUTO_KEY,raw);localStorage.setItem('pump_last_bk',snap.at)}catch{}
+}
+function maybeAutoSnapshot(){
+  const last=vault[0]?.ts||0;
+  if(Date.now()-last>=15*60*1000)makeSnapshot('خودکار بیک اپ');
+}
+
+const idbOpen=()=>new Promise((res,rej)=>{
+  try{const req=indexedDB.open('pump_db',2);
+    req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('store'))db.createObjectStore('store')};
+    req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)
+  }catch(e){rej(e)}
+});
+const idbSave=async data=>{try{const db=await idbOpen();const tx=db.transaction('store','readwrite');const st=tx.objectStore('store');st.put(data,'backup');st.put(data,'auto_backup')}catch{}};
+const idbLoad=async(key='backup')=>{try{const db=await idbOpen();return await new Promise(res=>{const g=db.transaction('store','readonly').objectStore('store').get(key);g.onsuccess=()=>res(g.result||null);g.onerror=()=>res(null)})}catch{return null}};
+const idbSaveVault=async v=>{try{const db=await idbOpen();db.transaction('store','readwrite').objectStore('store').put(JSON.stringify(v),'vault')}catch{}};
+const idbLoadVault=async()=>{try{const db=await idbOpen();return await new Promise(res=>{const g=db.transaction('store','readonly').objectStore('store').get('vault');g.onsuccess=()=>res(g.result||null);g.onerror=()=>res(null)})}catch{return null}};
+
+const save=()=>{
+  if(!validState(S))return;
+  const raw=JSON.stringify(S);
+  try{localStorage.setItem('pump',raw);localStorage.setItem(AUTO_KEY,raw)}catch{}
+  idbSave(raw);
+  maybeAutoSnapshot();
+};
 const day=()=>S.days.find(d=>d.id===S.activeDayId)||S.days[S.days.length-1];
 function calc(d){const r={};for(const [k,p] of FUEL){const l=d[k+'Curr']?num(d[k+'Curr'])-num(d[k+'Prev']):0;
 r[k+'L']=l;r[k]=l*num(d[k+'Rate']);r[p+'Left']=num(d[p+'StockOld'])+num(d[p+'StockNew'])-(d[p+'StockSync']?l:num(d[p+'StockSold']))}
@@ -52,7 +109,7 @@ r.cash=num(d.openingCash)+r.diesel+r.petrol-r.udhaar+r.wasooli-r.kharcha;return 
 function newDay(){const d={id:'day_'+Date.now(),date:today(),openingCash:'',countedCash:'',dStockSync:true,pStockSync:true,wasooli:[],kharcha:[],udhaar:[]};
 const o=S.days[S.days.length-1];if(o){const r=calc(o);d.openingCash=o.countedCash||String(r.cash);
 for(const [k,p] of FUEL){d[k+'Prev']=o[k+'Curr']||o[k+'Prev']||'';d[k+'Rate']=o[k+'Rate']||'';d[p+'StockOld']=String(r[p+'Left'])}}
-S.days.push(d);S.activeDayId=d.id;save()}
+S.days.push(d);S.activeDayId=d.id;save();makeSnapshot('نیا دن اسنیپ شاٹ',true)}
 const field=(d,k,t,type='number')=>`<label>${t}<input type="${type}" step="any" data-k="${k}" value="${esc(d[k])}"></label>`;
 function diff(d,r){if(!d.countedCash)return'';const x=Math.round(num(d.countedCash)-r.cash);
 return `<div class="card" style="background:${x<0?'#fee2e2':'#dcfce7'}">${x<0?'⚠️ کمی':x>0?'اضافی':'✅ حساب برابر'} <b class="big">${fmt(Math.abs(x))}</b></div>`}
@@ -67,27 +124,77 @@ entry(d,r){return `<div class="grid" style="grid-template-columns:1fr 1fr 1fr">$
 <form class="card" id="add" style="margin-top:12px"><input class="full" name="n" placeholder="نام" required><input class="full" name="a" type="number" step="any" placeholder="رقم" required><button class="full">شامل کریں</button></form>
 <div class="card"><h3>${LISTS[list]}: ${fmt(r[list])}</h3>${(d[list]||[]).map(e=>`<div class="row"><span>${esc(e.name)}</span><span><b>${fmt(num(e.amount))}</b> <button class="del" data-del="${esc(e.id)}">✕</button></span></div>`).join('')}</div>`},
 history(){return S.days.slice().reverse().map(d=>{const r=calc(d);return `<div class="card" data-open="${esc(d.id)}"><h3>${esc(d.date)}</h3>فروخت: ${fmt(r.diesel+r.petrol)}<br>نقد: <b>${fmt(r.cash)}</b></div>`}).join('')},
-set(){return `<div class="card"><button class="full" id="bk">گوگل ڈرائیو میں بیک اپ</button><p>بیک اپ واپس لائیں</p><input type="file" id="rs"></div>
-<div class="card"><button class="full" id="ins">ایپ انسٹال کریں</button><p>یا Chrome کے ⋮ مینو سے Install app / Add to Home screen دبائیں۔</p></div><button class="full del" id="rm">یہ دن حذف کریں</button>`}};
+set(){
+  const last=localStorage.getItem('pump_last_bk')||vault[0]?.at||'ابھی تک نہیں لیا گیا';
+  const rows=vault.length
+    ? vault.map(v=>`<div class="row"><div><b>${esc(v.label||'بیک اپ')}</b><div class="muted">${esc(v.at)} · ${esc(String(v.daysCount||v.data?.days?.length||0))} دن</div></div><div style="display:flex;gap:6px"><button class="okbtn" data-restore-snap="${esc(v.id)}">واپس لائیں</button><button class="del" data-del-snap="${esc(v.id)}">✕</button></div></div>`).join('')
+    : `<p class="muted">ابھی کوئی اندرونی اسنیپ شاٹ محفوظ نہیں ہے۔</p>`;
+  return `<div class="card"><h3>خودکار بیک اپ و ری اسٹور</h3>
+    <button class="full" id="autoRestoreNow">تازہ ترین بیک اپ سے فوری ری اسٹور</button>
+    <button class="full" id="snapNow" style="margin-top:8px">ابھی اندرونی بیک اپ بنائیں</button>
+    <p class="muted">آخری بیک اپ: <b>${esc(last)}</b> · محفوظ کاپیاں: <b>${vault.length}/${MAX_SNAPS}</b></p>
+    ${rows}</div>
+  <div class="card"><h3>فائل بیک اپ (اختیاری)</h3>
+    <button class="full" id="bk">شیئر میں بیک اپ</button>
+    <button class="full" id="dl" style="margin-top:8px">فائل ڈاؤن لوڈ کریں</button>
+    <p class="muted">بیک اپ فائل واپس لائیں</p><input type="file" id="rs"></div>
+  <div class="card"><button class="full" id="ins">ایپ انسٹال کریں</button><p class="muted">یا Chrome کے ⋮ مینو سے Install app / Add to Home screen دبائیں۔</p></div>
+  <button class="full del" id="rm">یہ دن حذف کریں</button>`
+}};
 function render(){const d=day();$('day').innerHTML=S.days.map(x=>`<option value="${esc(x.id)}" ${x===d?'selected':''}>${esc(x.date)}</option>`).join('');
-$('m').innerHTML=views[tab](d,calc(d));
+const toast=restoreBanner?`<div class="toast">${esc(restoreBanner)}</div>`:'';
+$('m').innerHTML=toast+views[tab](d,calc(d));
 $('nav').innerHTML=Object.entries(TABS).map(([k,[i,n]])=>`<button data-tab="${k}" class="${k===tab?'on':''}"><span>${i}</span>${n}</button>`).join('')}
 let prompt_;addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
 $('day').onchange=e=>{S.activeDayId=e.target.value;save();render()};
 $('new').onclick=()=>{if(confirm('نیا دن شروع کریں؟')){newDay();tab='meter';render()}};
 $('m').oninput=e=>{const k=e.target.dataset.k;if(!k)return;day()[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;save()};
-$('m').onsubmit=e=>{e.preventDefault();const f=e.target;(day()[list]??=[]).push({id:'e_'+Date.now(),name:f.n.value,amount:f.a.value,note:''});save();render()};
-document.onclick=async e=>{const t=e.target.closest('[data-tab],[data-list],[data-del],[data-open],#bk,#ins,#rm');if(!t)return;const x=t.dataset;
-if(x.tab)tab=x.tab;else if(x.list)list=x.list;
-else if(x.del){if(!confirm('حذف کریں؟'))return;day()[list]=day()[list].filter(v=>v.id!==x.del);save()}
-else if(x.open){S.activeDayId=x.open;tab='home';save()}
-else if(t.id==='rm'){if(!confirm('اس دن کا سارا ریکارڈ مٹ جائے گا۔ پکا؟'))return;S.days=S.days.filter(v=>v!==day());if(!S.days.length)newDay();S.activeDayId=S.days[S.days.length-1].id;save()}
-else if(t.id==='ins'){if(prompt_)prompt_.prompt();else alert('Chrome کے ⋮ مینو سے Install app دبائیں');return}
-else if(t.id==='bk'){const file=new File([JSON.stringify(S)],'pump-backup-'+today()+'.txt',{type:'text/plain'});
-navigator.share({files:[file]}).catch(()=>{});return}
-render()};
+$('m').onsubmit=e=>{e.preventDefault();const f=e.target;(day()[list]??=[]).push({id:'e_'+Date.now(),name:f.n.value,amount:f.a.value,note:''});save();makeSnapshot('اندراج بیک اپ',true);render()};
+document.onclick=async e=>{
+  const t=e.target.closest('[data-tab],[data-list],[data-del],[data-open],[data-restore-snap],[data-del-snap],#autoRestoreNow,#snapNow,#bk,#dl,#ins,#rm');
+  if(!t)return;const x=t.dataset;
+  if(x.tab)tab=x.tab;
+  else if(x.list)list=x.list;
+  else if(x.del){if(!confirm('حذف کریں؟'))return;makeSnapshot('حذف سے پہلے',true);day()[list]=day()[list].filter(v=>v.id!==x.del);save()}
+  else if(x.open){S.activeDayId=x.open;tab='home';save()}
+  else if(t.id==='autoRestoreNow'){
+    const snap=vault[0]?.data;
+    if(!validState(snap)){alert('کوئی بیک اپ موجود نہیں۔');return}
+    if(confirm('موجودہ ریکارڈ تازہ ترین خودکار بیک اپ سے بدل جائے گا؟')){
+      S=JSON.parse(JSON.stringify(snap));
+      restoreBanner='تازہ ترین خودکار بیک اپ سے ری اسٹور ہو گیا۔';
+      save();
+    }
+  }
+  else if(t.id==='snapNow'){makeSnapshot('دستی بیک اپ',true);restoreBanner='اندرونی بیک اپ محفوظ ہو گیا۔'}
+  else if(x.restoreSnap){
+    const snap=vault.find(v=>v.id===x.restoreSnap);
+    if(!validState(snap?.data))return;
+    if(confirm('موجودہ ریکارڈ اس اندرونی بیک اپ سے بدل جائے گا۔ جاری رکھیں؟')){
+      makeSnapshot('بحالی سے پہلے کا بیک اپ',true);
+      S=JSON.parse(JSON.stringify(snap.data));
+      restoreBanner='اندرونی بیک اپ واپس آ گیا۔';
+      save();
+    }
+  }
+  else if(x.delSnap){
+    if(!confirm('یہ اسنیپ شاٹ مٹائیں؟'))return;
+    vault=vault.filter(v=>v.id!==x.delSnap);
+    saveVault();idbSaveVault(vault);
+  }
+  else if(t.id==='rm'){if(!confirm('اس دن کا سارا ریکارڈ مٹ جائے گا۔ پکا؟'))return;makeSnapshot('حذف کرنے سے پہلے',true);S.days=S.days.filter(v=>v!==day());if(!S.days.length)newDay();S.activeDayId=S.days[S.days.length-1].id;save()}
+  else if(t.id==='ins'){if(prompt_)prompt_.prompt();else alert('Chrome کے ⋮ مینو سے Install app دبائیں');return}
+  else if(t.id==='bk'||t.id==='dl'){
+    makeSnapshot('فائل بیک اپ سے پہلے',true);
+    const blob=new Blob([JSON.stringify(S)],{type:'text/plain'});const name='pump-backup-'+today()+'.txt';
+    if(t.id==='bk'&&navigator.share){const file=new File([blob],name,{type:'text/plain'});await navigator.share({files:[file]}).catch(()=>{})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+    render();return
+  }
+  render()
+};
 $('m').onchange=async e=>{if(e.target.id!=='rs'||!e.target.files[0])return;try{const n=JSON.parse(await e.target.files[0].text());
-if(!n.days.length)throw 0;n.days.forEach(calc);if(confirm('موجودہ ریکارڈ بدل جائے گا۔ جاری رکھیں؟')){S=n;save();render()}}catch{alert('یہ فائل درست نہیں')}};
+if(!validState(n))throw 0;n.days.forEach(calc);if(confirm('موجودہ ریکارڈ بدل جائے گا۔ جاری رکھیں؟')){makeSnapshot('فائل ری اسٹور سے پہلے',true);S=n;restoreBanner='فائل سے ریکارڈ ری اسٹور ہو گیا۔';save();render()}}catch{alert('یہ فائل درست نہیں')}};
 TABS.reg=['📒','رجسٹر'];
 views.reg=(d,r)=>{const list_=k=>(d[k]||[]).map(e=>`${esc(e.name)} — ${fmt(num(e.amount))}`);
 const meter=k=>[`موجودہ میٹر: ${esc(d[k+'Curr'])}`,`سابقہ میٹر: ${esc(d[k+'Prev'])}`,`سیل لیٹر: ${fmt(r[k+'L'])}`,`رقم: ${fmt(r[k])}`];
@@ -97,8 +204,20 @@ const top=[...meter('diesel'),`وصولی: + ${fmt(r.wasooli)}`,`خرچہ: − $
 return `<button class="full" id="pr" onclick="print()" style="margin:0 0 10px">PDF / پرنٹ</button><div class="sheet"><h3>تاریخ: ${esc(d.date)}</h3><table>
 <tr><th>میٹر / فروخت</th><th>وصولی</th><th>خرچہ</th><th>اسٹاک</th></tr>${rows([top,['',...list_('wasooli')],['',...list_('kharcha')],stock('diesel','d','ڈیزل')])}
 ${rows([meter('petrol'),['ادھار',...list_('udhaar')],[],stock('petrol','p','پیٹرول')])}</table></div>`};
-(async()=>{S=JSON.parse(localStorage.getItem('pump'));
-if(!S){try{S=await(await fetch('old',{cache:'no-store'})).json()}catch{}}
-if(!S||!S.days||!S.days.length){S={days:[]};newDay()}save();render();
-navigator.storage?.persist?.();navigator.serviceWorker?.register('sw.js')})();
+setInterval(()=>{if(validState(S))maybeAutoSnapshot()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&validState(S))makeSnapshot('بند ہونے سے پہلے')});
+(async()=>{
+  loadVault();
+  if(!vault.length){const vRaw=await idbLoadVault();if(vRaw){try{vault=JSON.parse(vRaw);saveVault()}catch{}}}
+  const tryParse=s=>{try{const p=JSON.parse(s);return validState(p)?p:null}catch{return null}};
+  S=tryParse(localStorage.getItem('pump'));
+  if(!S){S=tryParse(await idbLoad('backup'));if(S)restoreBanner='IndexedDB سے خودکار ری اسٹور ہو گیا۔'}
+  if(!S){S=tryParse(localStorage.getItem(AUTO_KEY));if(S)restoreBanner='خودکار بیک اپ سے ریکارڈ واپس آ گیا۔'}
+  if(!S){S=tryParse(await idbLoad('auto_backup'));if(S)restoreBanner='IndexedDB آٹو بیک اپ سے ری اسٹور ہو گیا۔'}
+  if(!S&&validState(vault[0]?.data)){S=JSON.parse(JSON.stringify(vault[0].data));restoreBanner='اندرونی والٹ سے خودکار ری اسٹور ہو گیا۔'}
+  if(!S){try{const o=await(await fetch('old',{cache:'no-store'})).json();if(validState(o))S=o}catch{}}
+  if(!S){S={days:[]};newDay()}
+  save();if(!vault.length)makeSnapshot('شروعاتی بیک اپ',true);render();
+  navigator.storage?.persist?.();navigator.serviceWorker?.register('sw.js')
+})();
 </script></body></html>
