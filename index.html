@@ -96,4 +96,11 @@ ${rows([meter('petrol'),['ادھار',...list_('udhaar')],[],stock('petrol','p',
 if(!S){try{S=await(await fetch('old',{cache:'no-store'})).json()}catch{}}
 if(!S||!S.days||!S.days.length){S={days:[]};newDay()}save();render();
 navigator.storage?.persist?.();navigator.serviceWorker?.register('sw.js')})();
-</script></body></html>
+</script></body></html><link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Gulzar&display=swap">
+<style>
+*{font-family:'Gulzar',serif!important}
+body,input,select,button{line-height:2}
+header h1{font-size:34px;text-align:center;color:#d32027;background:#fffd;border-radius:24px;text-shadow:none}
+nav button{line-height:1.8}
+th,td{line-height:2.2}
+</style>
