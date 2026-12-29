@@ -39,42 +39,9 @@ tr.sep td{border-top:3px solid #234b37;background:#eef4f0;font-weight:bold}
 .muted{color:#475569;font-size:13px}
 .toast{background:#ecfdf5;border:1px solid #10b981;color:#065f46;border-radius:18px;padding:10px 14px;margin-bottom:12px;font-size:14px}
 @media print{header,nav,#pr,.toast{display:none}body{background:#fff;padding:0}main{padding:0}.sheet{padding:0;border-radius:0}table{font-size:10px}td{padding:4px 2px;height:24px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:8mm}}
-/* --- کیلکولیٹر --- */
-.calc-pop{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);z-index:999;display:none;align-items:flex-end;justify-content:center;padding:12px}
-.calc-pop.on{display:flex}
-.calc-box{background:#fff;border-radius:26px;padding:12px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.35);direction:ltr}
-.calc-disp{background:#0f172a;color:#fff;border-radius:18px;padding:12px;text-align:right;font-size:26px;min-height:64px;word-break:break-all;line-height:1.3;font-family:monospace;direction:ltr}
-.calc-disp small{display:block;font-size:13px;color:#94a3b8;min-height:18px;direction:ltr}
-.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.calc-keys button{font-size:20px;padding:14px 0;border-radius:16px;background:#e2e8f0;color:#0f172a;box-shadow:none;font-family:monospace;font-weight:bold}
-.calc-keys button.op{background:#14b8a6;color:#fff}
-.calc-keys button.eq{background:linear-gradient(#14b8a6,#0f766e);color:#fff}
-.calc-keys button.clr{background:#fee2e2;color:#b91c1c}
-.calc-keys button.wide{grid-column:span 2}
 </style></head><body>
 <header><h1>⛽ پمپ حساب</h1><div class="maker">تیار کردہ: نوید احمد کھیتران بلوچ</div><div><select id="day"></select><button id="new">+ نیا دن</button></div></header>
-<main id="m"></main><nav id="nav"></nav>
-<div class="calc-pop" id="calcPop">
-  <div class="calc-box">
-    <div class="calc-disp"><small id="calcExpr"></small><span id="calcOut">0</span></div>
-    <div class="calc-keys" id="calcKeys">
-      <button class="clr" data-c="AC">AC</button>
-      <button class="clr" data-c="⌫">⌫</button>
-      <button class="op" data-c="%">%</button>
-      <button class="op" data-c="÷">÷</button>
-      <button data-c="7">7</button><button data-c="8">8</button><button data-c="9">9</button>
-      <button class="op" data-c="×">×</button>
-      <button data-c="4">4</button><button data-c="5">5</button><button data-c="6">6</button>
-      <button class="op" data-c="−">−</button>
-      <button data-c="1">1</button><button data-c="2">2</button><button data-c="3">3</button>
-      <button class="op" data-c="+">+</button>
-      <button data-c="0">0</button><button data-c=".">.</button>
-      <button class="op" data-c="=">=</button>
-      <button class="eq" data-c="OK" style="grid-column:span 4">✔ استعمال کریں (OK)</button>
-    </div>
-  </div>
-</div>
-<script>
+<main id="m"></main><nav id="nav"></nav><script>
 const $=id=>document.getElementById(id),num=v=>parseFloat(v)||0,fmt=n=>Math.round(n).toLocaleString('en');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LISTS={wasooli:'وصولی',kharcha:'خرچہ',udhaar:'ادھار'},FUEL=[['diesel','d','ڈیزل'],['petrol','p','پیٹرول']];
@@ -239,9 +206,18 @@ return `<button class="full" id="pr" onclick="print()" style="margin:0 0 10px">P
 ${rows([meter('petrol'),['ادھار',...list_('udhaar')],[],stock('petrol','p','پیٹرول')])}</table></div>`};
 setInterval(()=>{if(validState(S))maybeAutoSnapshot()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&validState(S))makeSnapshot('بند ہونے سے پہلے')});
-
-/* ---------- اندرونی کیلکولیٹر ---------- */
-let calcExpr='', calcTarget=null;
-function calcOpen(inputEl){
-  calcTarget=inputEl;
-  calcExpr = inputEl.value && !isNaN(p
+(async()=>{
+  loadVault();
+  if(!vault.length){const vRaw=await idbLoadVault();if(vRaw){try{vault=JSON.parse(vRaw);saveVault()}catch{}}}
+  const tryParse=s=>{try{const p=JSON.parse(s);return validState(p)?p:null}catch{return null}};
+  S=tryParse(localStorage.getItem('pump'));
+  if(!S){S=tryParse(await idbLoad('backup'));if(S)restoreBanner='IndexedDB سے خودکار ری اسٹور ہو گیا۔'}
+  if(!S){S=tryParse(localStorage.getItem(AUTO_KEY));if(S)restoreBanner='خودکار بیک اپ سے ریکارڈ واپس آ گیا۔'}
+  if(!S){S=tryParse(await idbLoad('auto_backup'));if(S)restoreBanner='IndexedDB آٹو بیک اپ سے ری اسٹور ہو گیا۔'}
+  if(!S&&validState(vault[0]?.data)){S=JSON.parse(JSON.stringify(vault[0].data));restoreBanner='اندرونی والٹ سے خودکار ری اسٹور ہو گیا۔'}
+  if(!S){try{const o=await(await fetch('old',{cache:'no-store'})).json();if(validState(o))S=o}catch{}}
+  if(!S){S={days:[]};newDay()}
+  save();if(!vault.length)makeSnapshot('شروعاتی بیک اپ',true);render();
+  navigator.storage?.persist?.();navigator.serviceWorker?.register('sw.js')
+})();
+</script></body></html>
