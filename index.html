@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;font-family:'Noto Nastaliq Urdu',serif}body{margin:0;background:#f1f5f4;color:#122;padding-bottom:90px;line-height:1.8}
+*{box-sizing:border-box;font-family:'Noto Nastaliq+Urdu',serif}body{margin:0;background:#f1f5f4;color:#122;padding-bottom:90px;line-height:1.8}
 header{background:linear-gradient(135deg,#0f766e,#134e4a);color:#fff;padding:16px;border-radius:0 0 24px 24px}
 header h1{margin:0 0 6px;font-size:26px;text-align:center;color:#d32027;background:#fffd;border-radius:20px;padding:4px 10px;text-shadow:none}
 .maker{text-align:center;font-size:12px;line-height:1.5;color:#f8fafc;background:rgba(15,23,42,.28);border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:3px 12px;margin:0 auto 10px;width:fit-content;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -106,6 +106,30 @@ function calc(d){const r={};for(const [k,p] of FUEL){const l=d[k+'Curr']?num(d[k
 r[k+'L']=l;r[k]=l*num(d[k+'Rate']);r[p+'Left']=num(d[p+'StockOld'])+num(d[p+'StockNew'])-(d[p+'StockSync']?l:num(d[p+'StockSold']))}
 for(const k in LISTS)r[k]=(d[k]||[]).reduce((a,e)=>a+num(e.amount),0);
 r.cash=num(d.openingCash)+r.diesel+r.petrol-r.udhaar+r.wasooli-r.kharcha;return r}
+function udhaarStatus(d){
+  const debts=d.udhaar||[];
+  const payments=d.wasooli||[];
+  const paid={};
+  payments.forEach(e=>{
+    const name=String(e.name||'').trim().toLowerCase();
+    paid[name]=(paid[name]||0)+num(e.amount);
+  });
+  const used={};
+  return debts.map(e=>{
+    const name=String(e.name||'').trim().toLowerCase();
+    const total=num(e.amount);
+    const available=paid[name]||0;
+    const already=used[name]||0;
+    const received=Math.min(total,Math.max(0,available-already));
+    used[name]=already+received;
+    return {
+      ...e,
+      received,
+      remaining:Math.max(0,total-received),
+      complete:received>=total
+    };
+  });
+}
 function newDay(){const d={id:'day_'+Date.now(),date:today(),openingCash:'',countedCash:'',dStockSync:true,pStockSync:true,wasooli:[],kharcha:[],udhaar:[]};
 const o=S.days[S.days.length-1];if(o){const r=calc(o);d.openingCash=o.countedCash||String(r.cash);
 for(const [k,p] of FUEL){d[k+'Prev']=o[k+'Curr']||o[k+'Prev']||'';d[k+'Rate']=o[k+'Rate']||'';d[p+'StockOld']=String(r[p+'Left'])}}
@@ -120,9 +144,24 @@ home(d,r){return `<div class="card">ہونا چاہیے نقد<div class="big">R
 meter(d){return `<div class="card">${field(d,'date','تاریخ','date')}${field(d,'openingCash','ابتدائی نقد')}${field(d,'countedCash','گنا ہوا نقد')}</div>`+
 FUEL.map(([k,p,n])=>`<div class="card"><h3>${n}</h3>${field(d,k+'Prev','پچھلا میٹر')}${field(d,k+'Curr','موجودہ میٹر')}${field(d,k+'Rate','ریٹ')}${field(d,p+'StockOld','پرانا اسٹاک')}${field(d,p+'StockNew','نیا اسٹاک')}
 <p><input type="checkbox" data-k="${p}StockSync" ${d[p+'StockSync']?'checked':''}> اسٹاک میٹر کے مطابق گھٹائیں</p>${field(d,p+'StockSold','دستی فروخت (لیٹر)')}</div>`).join('')},
-entry(d,r){return `<div class="grid" style="grid-template-columns:1fr 1fr 1fr">${Object.entries(LISTS).map(([k,n])=>`<button data-list="${k}" style="${k===list?'':'background:#cbd5d1;color:#122'}">${n}</button>`).join('')}</div>
+entry(d,r){
+  const rowsHtml=list==='udhaar'
+    ? udhaarStatus(d).map(e=>`<div class="row">
+        <div style="flex:1">
+          <b style="${e.complete?'text-decoration:line-through;color:#059669':''}">${esc(e.name)} — ${fmt(e.amount)}</b>
+          <div class="muted">
+            وصول: ${fmt(e.received)}<br>
+            باقی: <b style="color:${e.remaining?'#dc2626':'#059669'}">${fmt(e.remaining)}</b><br>
+            ${e.complete?'<span style="color:#059669">✓ مکمل وصول</span>':'<span style="color:#d97706">جزوی / غیر وصول</span>'}
+          </div>
+        </div>
+        <button class="del" data-del="${esc(e.id)}">✕</button>
+      </div>`).join('')
+    : (d[list]||[]).map(e=>`<div class="row"><span>${esc(e.name)}</span><span><b>${fmt(num(e.amount))}</b> <button class="del" data-del="${esc(e.id)}">✕</button></span></div>`).join('');
+  return `<div class="grid" style="grid-template-columns:1fr 1fr 1fr">${Object.entries(LISTS).map(([k,n])=>`<button data-list="${k}" style="${k===list?'':'background:#cbd5d1;color:#122'}">${n}</button>`).join('')}</div>
 <form class="card" id="add" style="margin-top:12px"><input class="full" name="n" placeholder="نام" required><input class="full" name="a" type="number" step="any" placeholder="رقم" required><button class="full">شامل کریں</button></form>
-<div class="card"><h3>${LISTS[list]}: ${fmt(r[list])}</h3>${(d[list]||[]).map(e=>`<div class="row"><span>${esc(e.name)}</span><span><b>${fmt(num(e.amount))}</b> <button class="del" data-del="${esc(e.id)}">✕</button></span></div>`).join('')}</div>`},
+<div class="card"><h3>${LISTS[list]}: ${fmt(r[list])}</h3>${rowsHtml}</div>`
+},
 history(){return S.days.slice().reverse().map(d=>{const r=calc(d);return `<div class="card" data-open="${esc(d.id)}"><h3>${esc(d.date)}</h3>فروخت: ${fmt(r.diesel+r.petrol)}<br>نقد: <b>${fmt(r.cash)}</b></div>`}).join('')},
 set(){
   const last=localStorage.getItem('pump_last_bk')||vault[0]?.at||'ابھی تک نہیں لیا گیا';
@@ -196,7 +235,12 @@ document.onclick=async e=>{
 $('m').onchange=async e=>{if(e.target.id!=='rs'||!e.target.files[0])return;try{const n=JSON.parse(await e.target.files[0].text());
 if(!validState(n))throw 0;n.days.forEach(calc);if(confirm('موجودہ ریکارڈ بدل جائے گا۔ جاری رکھیں؟')){makeSnapshot('فائل ری اسٹور سے پہلے',true);S=n;restoreBanner='فائل سے ریکارڈ ری اسٹور ہو گیا۔';save();render()}}catch{alert('یہ فائل درست نہیں')}};
 TABS.reg=['📒','رجسٹر'];
-views.reg=(d,r)=>{const list_=k=>(d[k]||[]).map(e=>`${esc(e.name)} — ${fmt(num(e.amount))}`);
+views.reg=(d,r)=>{const list_=k=>{
+  if(k==='udhaar'){
+    return udhaarStatus(d).map(e=>`<span style="${e.complete?'text-decoration:line-through;color:#059669':''}">${esc(e.name)} — ${fmt(e.amount)}<br>وصول: ${fmt(e.received)} | باقی: ${fmt(e.remaining)} ${e.complete?'✓ مکمل وصول':'باقی ہے'}</span>`);
+  }
+  return (d[k]||[]).map(e=>`${esc(e.name)} — ${fmt(num(e.amount))}`);
+};
 const meter=k=>[`موجودہ میٹر: ${esc(d[k+'Curr'])}`,`سابقہ میٹر: ${esc(d[k+'Prev'])}`,`سیل لیٹر: ${fmt(r[k+'L'])}`,`رقم: ${fmt(r[k])}`];
 const stock=(k,p,n)=>[n,`پرانا: ${fmt(num(d[p+'StockOld']))}`,`نیا آیا: ${fmt(num(d[p+'StockNew']))}`,`بکا: ${fmt(d[p+'StockSync']?r[k+'L']:num(d[p+'StockSold']))}`,`باقی اسٹاک: <bdi dir="ltr">${fmt(r[p+'Left'])}</bdi>`];
 const rows=cols=>Array.from({length:Math.max(...cols.map(c=>c.length))+1},(_,i)=>`<tr class="${i?'':'sep'}">${cols.map(c=>`<td>${c[i]||''}</td>`).join('')}</tr>`).join('');
@@ -214,10 +258,4 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   if(!S){S=tryParse(await idbLoad('backup'));if(S)restoreBanner='IndexedDB سے خودکار ری اسٹور ہو گیا۔'}
   if(!S){S=tryParse(localStorage.getItem(AUTO_KEY));if(S)restoreBanner='خودکار بیک اپ سے ریکارڈ واپس آ گیا۔'}
   if(!S){S=tryParse(await idbLoad('auto_backup'));if(S)restoreBanner='IndexedDB آٹو بیک اپ سے ری اسٹور ہو گیا۔'}
-  if(!S&&validState(vault[0]?.data)){S=JSON.parse(JSON.stringify(vault[0].data));restoreBanner='اندرونی والٹ سے خودکار ری اسٹور ہو گیا۔'}
-  if(!S){try{const o=await(await fetch('old',{cache:'no-store'})).json();if(validState(o))S=o}catch{}}
-  if(!S){S={days:[]};newDay()}
-  save();if(!vault.length)makeSnapshot('شروعاتی بیک اپ',true);render();
-  navigator.storage?.persist?.();navigator.serviceWorker?.register('sw.js')
-})();
-</script></body></html>
+  if(!S&&validState(vault[0]?.data)){S=JSON.parse(JSON.stringify(vault[0].data));restoreBanner='اندرونی والٹ
